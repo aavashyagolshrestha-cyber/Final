@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>My Start</title>
+<meta name="theme-color" content="#0a0d12" />
+<style>
+  :root{
+    --glass: rgba(16,16,22,.58);
+    --glass-2: rgba(24,24,36,.72);
+    --ink: #eef1f7;
+    --muted: rgba(230,234,246,.82);
+    --border: rgba(255,255,255,.14);
+    --accent: #fda4af;       /* soft red accent */
+    --accent-2: #f43f5e;     /* vivid rose */
+    --ok: #34d399;
+    --warn: #f59e0b;
+    --radius: 22px;
+    --shadow: 0 20px 44px rgba(0,0,0,.5);
+  }
+  *{ box-sizing: border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    background: #0b0b12 url('./background.jpg') center/cover fixed no-repeat;
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+    display:flex; flex-direction:column; min-height:100vh;
+  }
+  .wrap{ width:100%; max-width:1080px; margin:0 auto; padding:26px 14px 100px; }
+  header{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .logo{ width:34px; height:34px; border-radius:12px; background: linear-gradient(135deg,var(--accent),var(--accent-2)); display:grid; place-items:center; color:#160b0d; font-weight:900; box-shadow: var(--shadow); }
+  h1{ margin:0; font-size:24px; letter-spacing:.2px; text-shadow:0 2px 10px rgba(0,0,0,.6); }
+  .quick{ display:flex; gap:8px; }
+  .chip{ padding:10px 12px; border-radius:999px; border:1px solid var(--border); background: rgba(18,18,26,.62); box-shadow: var(--shadow); color:var(--ink); font-weight:700; }
+  .grid{ margin-top:16px; display:grid; grid-template-columns: repeat( auto-fill, minmax(120px, 1fr) ); gap:16px; }
+  .card{ background: rgba(16,16,24,.62); border:1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding:12px; display:flex; flex-direction:column; gap:10px; backdrop-filter: blur(12px) saturate(120%); -webkit-backdrop-filter: blur(12px) saturate(120%); }
+  .card h3{ margin:0; font-size:13px; letter-spacing:.2px; color: var(--muted); display:flex; align-items:center; justify-content:space-between; }
+  .mosaic{ display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; }
+  .fav{ width:24px; height:24px; border-radius:7px; background: rgba(255,255,255,.18); display:grid; place-items:center; font-weight:800; }
+  .open{ appearance:none; border:1px solid var(--border); background: linear-gradient(135deg, rgba(255,255,255,.06), rgba(255,255,255,.12)); color: var(--ink); padding:10px 12px; border-radius:12px; font-weight:800; }
+  .tilebar{ display:flex; gap:6px; }
+  .mini{ padding:6px 8px; font-size:12px; }
+  .edit-only{ display:none; }
+  .edit-on .edit-only{ display:inline-flex; }
+  .fold-ctrls{ display:none; gap:6px; }
+  .edit-on .fold-ctrls{ display:flex; }
+  /* Sheet */
+  .sheet{ position: fixed; inset:auto 0 0 0; transform: translateY(110%); background: rgba(12,12,18,.82); border-top:1px solid var(--border); border-top-left-radius:18px; border-top-right-radius:18px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow:0 -30px 50px rgba(0,0,0,.55); transition: transform .22s ease; z-index:60; }
+  .sheet.open{ transform: translateY(0); }
+  .sheet-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 14px; }
+  .links{ display:grid; grid-template-columns:1fr 1fr; gap:10px; padding: 0 14px 16px; }
+  @media (max-width:430px){ .links{ grid-template-columns: 1fr; } }
+  .link{ display:flex; align-items:center; gap:12px; padding:12px; border-radius:12px; background: rgba(255,255,255,.08); border:1px solid var(--border); color:var(--ink); text-decoration:none; }
+  .muted{ color: var(--muted); font-size:12px; }
+  /* Toolbar bottom-left */
+  .toolbar{ position: fixed; left: 14px; bottom: 14px; display:flex; gap:8px; z-index:70; }
+  .btn{ border:1px solid var(--border); background: rgba(16,16,24,.76); color:#fff; padding:10px 12px; border-radius:14px; font-weight:900; box-shadow: var(--shadow); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity:.35; }
+  .btn:hover{ opacity:.65; }
+  .edit-on .btn{ opacity:.95; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <header>
+      <div class="brand">
+        <div class="logo">★</div>
+        <h1>My Start</h1>
+      </div>
+      <div class="quick">
+        <button id="toggleEdit" class="chip" title="Edit">✎ Edit</button>
+        <button id="addFolder" class="chip edit-only" title="Add folder">＋ Folder</button>
+      </div>
+    </header>
+
+    <section id="folders" class="grid" aria-live="polite"></section>
+  </div>
+
+  <!-- Sheet -->
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="sheet-head">
+      <strong id="sheetTitle">Folder</strong>
+      <div class="tilebar">
+        <button id="addLink" class="open mini edit-only">+ Link</button>
+        <button id="closeSheet" class="open mini">Close</button>
+      </div>
+    </div>
+    <div id="sheetLinks" class="links"></div>
+  </div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const LS_KEY = 'startpage.v3.aesthetic';
+
+  // Prefilled folders/links from your earlier list
+  const sample = {
+    folders: [
+      { id: uid(), name: 'Google', links: [
+        { id: uid(), title: 'Google Keep', url: 'https://keep.google.com/' },
+        { id: uid(), title: 'Photos - Google Photos', url: 'https://photos.google.com/?pli=1' },
+        { id: uid(), title: 'Google Messages', url: 'https://messages.google.com/web/conversations' },
+      ]},
+      { id: uid(), name: 'Mail', links: [
+        { id: uid(), title: 'Outlook', url: 'https://outlook.live.com/mail/0/?login_hint=M%24Ejd4nOO..zOqExMz89xyC8tycnPz9ZLzs-VOD9IUtPP_0DACAAONxc8' },
+        { id: uid(), title: 'Gmail', url: 'https://mail.google.com/mail/u/0/#inbox' },
+        { id: uid(), title: 'My Bupa', url: 'https://my.bupa.com.au/' },
+      ]},
+      { id: uid(), name: 'Media', links: [
+        { id: uid(), title: 'Netflix', url: 'https://www.netflix.com/browse' },
+        { id: uid(), title: 'YouTube', url: 'https://www.youtube.com/' },
+      ]},
+      { id: uid(), name: 'Education', links: [
+        { id: uid(), title: 'Blackboard Learn', url: 'https://learn.scu.edu.au/?new_loc=%2Fultra%2Finstitution-page' },
+        { id: uid(), title: 'Sonia - Education', url: 'https://sonia.scu.edu.au/SoniaOnline/School.aspx?Schoolld=13' },
+        { id: uid(), title: 'NAATI', url: 'https://my.naati.com.au/' },
+      ]},
+      { id: uid(), name: 'Social', links: [
+        { id: uid(), title: 'Facebook', url: 'https://www.facebook.com/' },
+        { id: uid(), title: 'Instagram', url: 'https://www.instagram.com/' },
+        { id: uid(), title: 'LinkedIn', url: 'https://www.linkedin.com/feed/' },
+      ]},
+      { id: uid(), name: 'Shopping', links: [
+        { id: uid(), title: 'Amazon', url: 'https://www.amazon.com.au/ref=nav_logo' },
+        { id: uid(), title: 'JB Hi-Fi', url: 'https://www.jbhifi.com.au/' },
+        { id: uid(), title: 'Unidays', url: 'https://www.myunidays.com/AU/en-AU' },
+        { id: uid(), title: 'Shop App', url: 'https://shop.app/' },
+      ]},
+    ]
+  };
+
+  const state = load();
+  const foldersEl = $('#folders');
+  const sheet = $('#sheet');
+  const sheetTitle = $('#sheetTitle');
+  const sheetLinks = $('#sheetLinks');
+  let openIndex = null;
+
+  function uid(){ return 'id-' + Math.random().toString(36).slice(2,7) + Date.now().toString(36).slice(-4); }
+  function save(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  function load(){ const raw = localStorage.getItem(LS_KEY); if(!raw){ localStorage.setItem(LS_KEY, JSON.stringify(sample)); return JSON.parse(JSON.stringify(sample)); } try{ return JSON.parse(raw); }catch{ return JSON.parse(JSON.stringify(sample)); } }
+  function domainFromUrl(url){ try{ return new URL(url).hostname; }catch{ return ''; } }
+  function fav(url, fallback){ const d=domainFromUrl(url); const src = d? `https://www.google.com/s2/favicons?domain=${d}&sz=128`:''; return src? `<img class=\"fav\" src=\"${src}\" alt=\"\">`:`<div class=\"fav\">${(fallback||'·').toUpperCase()}</div>`; }
+  function escapeHtml(str){ return (str||'').replace(/[&<>\"]/g,s=>({\"&\":\"&amp;\",\"<\":\"&lt;\",\">\":\"&gt;\",\"\\\"\":\"&quot;\"}[s])); }
+
+  function render(){
+    foldersEl.innerHTML = '';
+    state.folders.forEach((folder, idx)=>{
+      const card = document.createElement('div'); card.className = 'card';
+      const head = document.createElement('h3'); head.innerHTML = `<span>${escapeHtml(folder.name)}</span>`;
+      const btns = document.createElement('div'); btns.className='fold-ctrls';
+      btns.append(
+        mini('↑','Move up',()=>moveFolder(idx,-1)),
+        mini('↓','Move down',()=>moveFolder(idx,1)),
+        mini('✎','Rename',()=>{ const n=prompt('Folder name?', folder.name)||folder.name; folder.name=n; save(); render(); }),
+        mini('🗑','Delete',()=>{ if(confirm('Delete folder?')){ state.folders.splice(idx,1); save(); render(); } })
+      );
+      head.appendChild(btns);
+      card.appendChild(head);
+
+      const grid = document.createElement('div'); grid.className='mosaic';
+      folder.links.slice(0,8).forEach(l=>{ const span=document.createElement('span'); span.innerHTML=fav(l.url,(l.title||'')[0]); grid.appendChild(span); });
+      card.appendChild(grid);
+
+      const bar = document.createElement('div'); bar.className='tilebar';
+      const openBtn = document.createElement('button'); openBtn.className='open'; openBtn.textContent='Open'; openBtn.onclick=()=>openFolder(idx);
+      const addBtn = document.createElement('button'); addBtn.className='open mini edit-only'; addBtn.textContent='+ Link'; addBtn.onclick=()=>{ openFolder(idx); addLink(); };
+      bar.append(openBtn, addBtn);
+      card.appendChild(bar);
+
+      foldersEl.appendChild(card);
+    });
+
+    if(state.folders.length===0){
+      const empty = document.createElement('div'); empty.className='card'; empty.innerHTML='<div>No folders yet. Tap <strong>Edit</strong> then <strong>＋ Folder</strong>.</div>'; foldersEl.appendChild(empty);
+    }
+  }
+
+  function mini(txt, label, onClick){ const b=document.createElement('button'); b.textContent=txt; b.className='open mini'; b.title=label; b.onclick=onClick; return b; }
+  function moveFolder(i,dir){ const j=i+dir; if(j<0||j>=state.folders.length) return; [state.folders[i],state.folders[j]]=[state.folders[j],state.folders[i]]; save(); render(); }
+
+  function openFolder(i){
+    openIndex = i;
+    const folder = state.folders[i];
+    sheetTitle.textContent = folder.name;
+    sheetLinks.innerHTML='';
+    folder.links.forEach((l, li)=>{
+      const a = document.createElement('a'); a.className='link'; a.href=l.url; a.innerHTML = `${fav(l.url,(l.title||'')[0])}<div><div>${escapeHtml(l.title)}</div><div class=\"muted\">${escapeHtml(domainFromUrl(l.url)||l.url)}</div></div>`;
+      if(document.body.classList.contains('edit-on')){
+        const ctrls = document.createElement('div'); ctrls.style.marginLeft='auto';
+        ctrls.append(
+          mini('↑','Move up',()=>moveLink(folder, li, -1)),
+          mini('↓','Move down',()=>moveLink(folder, li, 1)),
+          mini('✎','Edit',()=>{ const t=prompt('Title?', l.title)||l.title; const u=prompt('URL?', l.url)||l.url; l.title=t; l.url=u; save(); openFolder(openIndex); render(); }),
+          mini('🗑','Delete',()=>{ if(confirm('Delete this link?')){ folder.links.splice(li,1); save(); openFolder(openIndex); render(); } })
+        );
+        a.appendChild(ctrls);
+        a.style.justifyContent='space-between';
+      }
+      sheetLinks.appendChild(a);
+    });
+    sheet.classList.add('open'); sheet.setAttribute('aria-hidden','false');
+  }
+  function moveLink(folder, i, dir){ const j=i+dir; if(j<0||j>=folder.links.length) return; [folder.links[i],folder.links[j]]=[folder.links[j],folder.links[i]]; save(); openFolder(openIndex); }
+  function closeSheet(){ sheet.classList.remove('open'); sheet.setAttribute('aria-hidden','true'); openIndex=null; }
+  $('#closeSheet').onclick = closeSheet;
+  sheet.addEventListener('click', e=>{ if(e.target===sheet) closeSheet(); });
+
+  // top toolbar
+  $('#toggleEdit').onclick = ()=>{ const on = !document.body.classList.contains('edit-on'); document.body.classList.toggle('edit-on', on); render(); if(openIndex!=null) openFolder(openIndex); };
+  $('#addFolder').onclick = ()=>{ const n = prompt('Folder name:'); if(!n) return; state.folders.push({ id: uid(), name: n.trim(), links: [] }); save(); render(); };
+
+  // sheet bar
+  $('#addLink').onclick = ()=> addLink();
+  function addLink(){ if(openIndex==null){ alert('Open a folder first.'); return; } const f=state.folders[openIndex]; const t=prompt('Link title:'); if(!t) return; const u=prompt('Link URL (https://…):'); if(!u) return; f.links.push({ id: uid(), title: t.trim(), url: u.trim() }); save(); openFolder(openIndex); render(); }
+
+  // init
+  render();
+})();
+</script>
+</body>
+</html>
